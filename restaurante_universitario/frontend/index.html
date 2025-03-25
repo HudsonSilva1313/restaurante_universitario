@@ -7,12 +7,21 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
+        :root {
+            --verde-governo: #009a44;       /* Verde oficial do Portal do Governo */
+            --verde-claro: #e6f2e9;         /* Verde claro para fundos */
+            --verde-medio: #b3d9bf;         /* Verde médio para detalhes */
+            --branco: #ffffff;
+            --cinza-claro: #f8f9fa;
+            --texto-escuro: #1a3e1f;        /* Verde escuro para texto */
+        }
+        
         body {
-            background-color: #f8f9fa;
+            background-color: var(--branco);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         .header-custom {
-            background-color: #2c3e50;
+            background-color: var(--verde-governo);
             padding: 15px 0;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
@@ -22,42 +31,47 @@
             border: none;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             transition: transform 0.3s;
+            background-color: var(--verde-claro);
         }
         .card:hover {
             transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
         }
         .card-header {
             border-radius: 10px 10px 0 0 !important;
             font-weight: 600;
             font-size: 1.1rem;
+            background-color: var(--verde-governo) !important;
+            color: var(--branco);
         }
         .btn-option {
-            background-color: #ffffff;
+            background-color: var(--branco);
             border: none;
-            color: #2c3e50;
+            color: var(--texto-escuro);
             padding: 15px;
             margin-bottom: 10px;
             text-align: left;
             transition: all 0.3s;
             border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             display: flex;
             align-items: center;
+            border-left: 4px solid var(--verde-governo);
         }
         .btn-option:hover {
-            background-color: #e9ecef;
+            background-color: var(--verde-claro);
             transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
         .btn-option i {
             margin-right: 10px;
             font-size: 1.3rem;
-            color: #3498db;
+            color: var(--verde-governo);
         }
         #saldo {
             font-size: 2.2rem;
             font-weight: 700;
-            color: #2c3e50;
+            color: var(--texto-escuro);
         }
         #qrCode {
             margin: 0 auto;
@@ -65,39 +79,70 @@
             background: white;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid var(--verde-medio);
         }
         .toast {
             position: fixed;
             bottom: 20px;
             right: 20px;
             border-radius: 8px;
+            background-color: var(--verde-governo);
+            color: white;
         }
         .table {
             margin-bottom: 0;
+            background-color: var(--branco);
         }
         .table th {
             border-top: none;
             font-weight: 600;
-            color: #7f8c8d;
+            color: var(--texto-escuro);
+            background-color: var(--verde-claro);
+        }
+        .table td {
+            border-top: 1px solid var(--verde-medio);
         }
         .text-success {
-            color: #27ae60 !important;
+            color: var(--verde-governo) !important;
             font-weight: 600;
         }
         .text-danger {
-            color: #e74c3c !important;
+            color: #e53935 !important;
             font-weight: 600;
         }
         .modal-content {
             border-radius: 12px;
+            border: 1px solid var(--verde-medio);
         }
         .form-control {
             padding: 10px 15px;
             border-radius: 8px;
-            border: 1px solid #dfe6e9;
+            border: 1px solid var(--verde-medio);
         }
         .form-control:focus {
-            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+            box-shadow: 0 0 0 0.25rem rgba(0, 154, 68, 0.25);
+            border-color: var(--verde-governo);
+        }
+        .btn-primary {
+            background-color: var(--verde-governo);
+            border-color: var(--verde-governo);
+        }
+        .btn-primary:hover {
+            background-color: #007d38;
+            border-color: #007d38;
+        }
+        .nav-tabs .nav-link.active {
+            color: var(--verde-governo);
+            font-weight: bold;
+            border-bottom: 3px solid var(--verde-governo);
+        }
+        .nav-tabs .nav-link {
+            color: var(--verde-governo);
+        }
+        .alert-info {
+            background-color: var(--verde-claro);
+            border-color: var(--verde-medio);
+            color: var(--texto-escuro);
         }
     </style>
 </head>
@@ -118,7 +163,7 @@
     <main class="container my-4">
         <!-- Balance Card -->
         <div class="card shadow">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Saldo Atual</span>
                 <i class="bi bi-wallet2"></i>
             </div>
@@ -129,17 +174,10 @@
 
         <!-- Options Grid -->
         <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
-            <!-- PIX -->
+            <!-- Recarga Unificada -->
             <div class="col">
-                <button id="btnPix" class="btn btn-option w-100">
-                    <i class="bi bi-qr-code"></i> Comprar Créditos (PIX)
-                </button>
-            </div>
-            
-            <!-- Card -->
-            <div class="col">
-                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalCartao">
-                    <i class="bi bi-credit-card"></i> Comprar Créditos (Cartão)
+                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalRecarga">
+                    <i class="bi bi-cash-stack"></i> Recarregar Saldo
                 </button>
             </div>
             
@@ -156,18 +194,25 @@
                     <i class="bi bi-ticket-perforated"></i> Gerar Ticket
                 </button>
             </div>
+            
+            <!-- Extrato -->
+            <div class="col">
+                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalExtrato">
+                    <i class="bi bi-receipt"></i> Ver Extrato Completo
+                </button>
+            </div>
         </div>
 
         <!-- History -->
         <div class="card shadow">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Últimas Movimentações</span>
                 <i class="bi bi-clock-history"></i>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th>Data</th>
                                 <th>Descrição</th>
@@ -182,6 +227,81 @@
             </div>
         </div>
     </main>
+
+    <!-- Recarga Modal -->
+    <div class="modal fade" id="modalRecarga" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Recarregar Saldo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-4" id="recargaTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pix-tab" data-bs-toggle="tab" data-bs-target="#pix-tab-pane" type="button" role="tab">PIX</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="cartao-tab" data-bs-toggle="tab" data-bs-target="#cartao-tab-pane" type="button" role="tab">Cartão</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="recargaTabsContent">
+                        <!-- PIX Tab -->
+                        <div class="tab-pane fade show active" id="pix-tab-pane" role="tabpanel" tabindex="0">
+                            <div class="mb-3">
+                                <label class="form-label">Valor da Recarga (R$)</label>
+                                <input type="number" id="valorPix" class="form-control" min="1" step="0.01" placeholder="0,00" required>
+                            </div>
+                            <div class="text-center mb-3">
+                                <img src="https://gerarqrcodepix.com.br/api/v1?nome=UVA&cidade=Sao%20Paulo&valor=10.00" alt="QR Code PIX" style="max-width: 200px;" class="img-fluid">
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i> Utilize o QR Code acima ou a chave PIX: <strong>restaurante@uva.edu.br</strong>
+                            </div>
+                            <button id="btnConfirmarPix" class="btn btn-primary w-100 py-2">
+                                <i class="bi bi-check-circle me-2"></i> Confirmar Recarga
+                            </button>
+                        </div>
+                        
+                        <!-- Cartão Tab -->
+                        <div class="tab-pane fade" id="cartao-tab-pane" role="tabpanel" tabindex="0">
+                            <form id="formCartao">
+                                <div class="mb-3">
+                                    <label class="form-label">Número do Cartão</label>
+                                    <input type="text" class="form-control" value="4111 1111 1111 1111" required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Validade (MM/AA)</label>
+                                        <input type="text" class="form-control" placeholder="MM/AA" value="12/25" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">CVV</label>
+                                        <input type="text" class="form-control" value="123" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Nome no Cartão</label>
+                                    <input type="text" class="form-control" value="FULANO DA SILVA" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Valor da Recarga (R$)</label>
+                                    <input type="number" id="valorCartao" class="form-control" min="1" step="0.01" placeholder="0,00" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2">
+                                    <i class="bi bi-check-circle me-2"></i> Confirmar Pagamento
+                                </button>
+                            </form>
+                            <div class="mt-3 text-muted small">
+                                <i class="bi bi-info-circle"></i> Use cartão de teste: 4111 1111 1111 1111 | Val: 12/25 | CVV: 123
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Transfer Modal -->
     <div class="modal fade" id="modalTransferir" tabindex="-1">
@@ -208,50 +328,6 @@
         </div>
     </div>
 
-    <!-- Card Modal -->
-    <div class="modal fade" id="modalCartao" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Pagamento com Cartão</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="formCartao">
-                        <div class="mb-3">
-                            <label class="form-label">Número do Cartão</label>
-                            <input type="text" class="form-control" value="4111 1111 1111 1111" required>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Validade (MM/AA)</label>
-                                <input type="text" class="form-control" placeholder="MM/AA" value="12/25" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">CVV</label>
-                                <input type="text" class="form-control" value="123" required>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Nome no Cartão</label>
-                            <input type="text" class="form-control" value="FULANO DA SILVA" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Valor da Recarga (R$)</label>
-                            <input type="number" id="valorCartao" class="form-control" min="1" step="0.01" placeholder="0,00" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2">
-                            <i class="bi bi-check-circle me-2"></i> Confirmar Pagamento
-                        </button>
-                    </form>
-                    <div class="mt-3 text-muted small">
-                        <i class="bi bi-info-circle"></i> Use cartão de teste: 4111 1111 1111 1111 | Val: 12/25 | CVV: 123
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Ticket Modal -->
     <div class="modal fade" id="modalTicket" tabindex="-1">
         <div class="modal-dialog">
@@ -271,8 +347,43 @@
         </div>
     </div>
 
+    <!-- Extrato Modal -->
+    <div class="modal fade" id="modalExtrato" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Extrato Completo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th class="text-end">Valor</th>
+                                    <th class="text-end">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="extratoCompleto">
+                                <!-- Will be filled by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="bi bi-download me-2"></i> Exportar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
-    <div class="toast align-items-center text-white" id="toastNotificacao" role="alert">
+    <div class="toast align-items-center" id="toastNotificacao" role="alert">
         <div class="d-flex">
             <div class="toast-body"></div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
@@ -284,51 +395,70 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         // Variáveis globais
-        let saldoAtual = 50.00; // Saldo inicial
+        let saldoAtual = 0.00; // Saldo inicial de exemplo
         let historico = [
-            {
-                data: new Date().toLocaleString('pt-BR'),
-                descricao: "Saldo inicial",
-                valor: 50.00,
-                tipo: "entrada"
-            }
+            
         ];
 
         // Elementos do DOM
         const elementos = {
             saldo: document.getElementById('saldo'),
             historico: document.getElementById('historico'),
-            btnPix: document.getElementById('btnPix'),
+            btnConfirmarPix: document.getElementById('btnConfirmarPix'),
             formCartao: document.getElementById('formCartao'),
             btnTransferir: document.getElementById('btnTransferir'),
-            toast: document.getElementById('toastNotificacao')
+            toast: document.getElementById('toastNotificacao'),
+            extratoCompleto: document.getElementById('extratoCompleto')
         };
 
         // Função para mostrar notificação
         function mostrarToast(mensagem, tipo = 'success') {
             elementos.toast.querySelector('.toast-body').textContent = mensagem;
-            elementos.toast.className = `toast align-items-center text-white bg-${tipo}`;
+            elementos.toast.className = `toast align-items-center bg-${tipo}`;
             new bootstrap.Toast(elementos.toast).show();
         }
 
         // Função para atualizar a interface
         function atualizarInterface() {
-            elementos.saldo.textContent = saldoAtual.toFixed(2);
+            elementos.saldo.textContent = saldoAtual.toFixed(2).replace('.', ',');
             
-            elementos.historico.innerHTML = historico.map(item => `
+            // Atualiza histórico recente
+            elementos.historico.innerHTML = historico.slice(0, 5).map(item => `
                 <tr>
                     <td>${item.data}</td>
                     <td>${item.descricao}</td>
                     <td class="text-end ${item.tipo === 'entrada' ? 'text-success' : 'text-danger'}">
-                        ${item.tipo === 'entrada' ? '+' : '-'}${item.valor.toFixed(2)}
+                        ${item.tipo === 'entrada' ? '+' : '-'}${item.valor.toFixed(2).replace('.', ',')}
                     </td>
                 </tr>
             `).join('');
+            
+            // Atualiza extrato completo
+            if (elementos.extratoCompleto) {
+                let saldoAcumulado = 0;
+                elementos.extratoCompleto.innerHTML = historico.map(item => {
+                    saldoAcumulado = item.tipo === 'entrada' ? 
+                        saldoAcumulado + item.valor : 
+                        saldoAcumulado - item.valor;
+                    
+                    return `
+                        <tr>
+                            <td>${item.data}</td>
+                            <td>${item.descricao}</td>
+                            <td class="text-end ${item.tipo === 'entrada' ? 'text-success' : 'text-danger'}">
+                                ${item.tipo === 'entrada' ? '+' : '-'}${item.valor.toFixed(2).replace('.', ',')}
+                            </td>
+                            <td class="text-end">R$ ${saldoAcumulado.toFixed(2).replace('.', ',')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
         }
 
         // Função para formatar data
         function formatarData() {
-            return new Date().toLocaleString('pt-BR');
+            const agora = new Date();
+            return agora.toLocaleString('pt-BR');
         }
 
         // Atualizar data e hora no header
@@ -348,9 +478,8 @@
         atualizarDataHora();
 
         // PIX
-        elementos.btnPix.addEventListener('click', () => {
-            const valorInput = prompt("Digite o valor para recarga via PIX (R$):");
-            const valor = parseFloat(valorInput?.replace(',', '.'));
+        elementos.btnConfirmarPix.addEventListener('click', () => {
+            const valor = parseFloat(document.getElementById('valorPix').value);
             
             if (isNaN(valor) || valor <= 0) {
                 mostrarToast("Valor inválido!", "danger");
@@ -366,8 +495,14 @@
                 tipo: "entrada"
             });
 
-            mostrarToast(`PIX de R$ ${valor.toFixed(2)} recebido!`, "success");
+            mostrarToast(`Recarga de R$ ${valor.toFixed(2).replace('.', ',')} confirmada!`, "success");
             atualizarInterface();
+            
+            // Fecha o modal
+            bootstrap.Modal.getInstance(document.getElementById('modalRecarga')).hide();
+            
+            // Limpa o campo
+            document.getElementById('valorPix').value = "";
         });
 
         // Cartão
@@ -389,11 +524,11 @@
                 tipo: "entrada"
             });
 
-            mostrarToast(`Cartão processado! R$ ${valor.toFixed(2)} creditados.`, "success");
+            mostrarToast(`Cartão processado! R$ ${valor.toFixed(2).replace('.', ',')} creditados.`, "success");
             atualizarInterface();
             
             // Fecha o modal
-            bootstrap.Modal.getInstance(document.getElementById('modalCartao')).hide();
+            bootstrap.Modal.getInstance(document.getElementById('modalRecarga')).hide();
             
             // Limpa o formulário
             elementos.formCartao.reset();
@@ -429,7 +564,7 @@
                 tipo: "saida"
             });
 
-            mostrarToast(`Transferência de R$ ${valor.toFixed(2)} realizada!`, "success");
+            mostrarToast(`Transferência de R$ ${valor.toFixed(2).replace('.', ',')} realizada!`, "success");
             atualizarInterface();
             
             // Fecha o modal e limpa campos
@@ -466,7 +601,7 @@
                 });
                 atualizarInterface();
             } else {
-                mostrarToast(`Saldo insuficiente! O ticket custa R$ ${valorTicket.toFixed(2)}`, "danger");
+                mostrarToast(`Saldo insuficiente! O ticket custa R$ ${valorTicket.toFixed(2).replace('.', ',')}`, "danger");
             }
         });
 
