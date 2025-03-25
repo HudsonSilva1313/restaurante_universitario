@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurante Universitário - UVA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header-custom {
+            background-color: #2c3e50;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card {
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .btn-option {
+            background-color: #ffffff;
+            border: none;
+            color: #2c3e50;
+            padding: 15px;
+            margin-bottom: 10px;
+            text-align: left;
+            transition: all 0.3s;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+        }
+        .btn-option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .btn-option i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+            color: #3498db;
+        }
+        #saldo {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        #qrCode {
+            margin: 0 auto;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            border-radius: 8px;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+        .text-success {
+            color: #27ae60 !important;
+            font-weight: 600;
+        }
+        .text-danger {
+            color: #e74c3c !important;
+            font-weight: 600;
+        }
+        .modal-content {
+            border-radius: 12px;
+        }
+        .form-control {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #dfe6e9;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header-custom text-white">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <img src="logo-uva.png" alt="Logo UVA" style="height: 50px;" class="me-3">
+                    <h1 class="h5 mb-0">Restaurante Universitário</h1>
+                </div>
+                <div id="dataHora" class="h6 mb-0"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-4">
+        <!-- Balance Card -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <span>Saldo Atual</span>
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <div class="card-body text-center py-4">
+                <h2 class="card-title">R$ <span id="saldo">0,00</span></h2>
+            </div>
+        </div>
+
+        <!-- Options Grid -->
+        <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+            <!-- PIX -->
+            <div class="col">
+                <button id="btnPix" class="btn btn-option w-100">
+                    <i class="bi bi-qr-code"></i> Comprar Créditos (PIX)
+                </button>
+            </div>
+            
+            <!-- Card -->
+            <div class="col">
+                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalCartao">
+                    <i class="bi bi-credit-card"></i> Comprar Créditos (Cartão)
+                </button>
+            </div>
+            
+            <!-- Transfer -->
+            <div class="col">
+                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalTransferir">
+                    <i class="bi bi-arrow-left-right"></i> Transferir Créditos
+                </button>
+            </div>
+            
+            <!-- Ticket -->
+            <div class="col">
+                <button class="btn btn-option w-100" data-bs-toggle="modal" data-bs-target="#modalTicket">
+                    <i class="bi bi-ticket-perforated"></i> Gerar Ticket
+                </button>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <span>Últimas Movimentações</span>
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th class="text-end">Valor (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historico">
+                            <!-- Will be filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Transfer Modal -->
+    <div class="modal fade" id="modalTransferir" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Transferir Créditos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Matrícula do Destinatário</label>
+                        <input type="text" id="matriculaDestino" class="form-control" placeholder="Digite a matrícula (8 dígitos)" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Valor (R$)</label>
+                        <input type="number" id="valorTransferencia" class="form-control" min="0.01" step="0.01" placeholder="0,00" required>
+                    </div>
+                    <button id="btnTransferir" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-check-circle me-2"></i> Confirmar Transferência
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Modal -->
+    <div class="modal fade" id="modalCartao" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Pagamento com Cartão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formCartao">
+                        <div class="mb-3">
+                            <label class="form-label">Número do Cartão</label>
+                            <input type="text" class="form-control" value="4111 1111 1111 1111" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Validade (MM/AA)</label>
+                                <input type="text" class="form-control" placeholder="MM/AA" value="12/25" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-control" value="123" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nome no Cartão</label>
+                            <input type="text" class="form-control" value="FULANO DA SILVA" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Valor da Recarga (R$)</label>
+                            <input type="number" id="valorCartao" class="form-control" min="1" step="0.01" placeholder="0,00" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="bi bi-check-circle me-2"></i> Confirmar Pagamento
+                        </button>
+                    </form>
+                    <div class="mt-3 text-muted small">
+                        <i class="bi bi-info-circle"></i> Use cartão de teste: 4111 1111 1111 1111 | Val: 12/25 | CVV: 123
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal fade" id="modalTicket" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ticket de Refeição</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="qrCode" class="mb-3"></div>
+                    <p class="mb-3">Apresente este QR Code no restaurante</p>
+                    <div class="alert alert-info">
+                        <i class="bi bi-clock me-2"></i> Válido por 1 hora | Valor: R$ 5,50
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast align-items-center text-white" id="toastNotificacao" role="alert">
+        <div class="d-flex">
+            <div class="toast-body"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // Variáveis globais
+        let saldoAtual = 50.00; // Saldo inicial
+        let historico = [
+            {
+                data: new Date().toLocaleString('pt-BR'),
+                descricao: "Saldo inicial",
+                valor: 50.00,
+                tipo: "entrada"
+            }
+        ];
+
+        // Elementos do DOM
+        const elementos = {
+            saldo: document.getElementById('saldo'),
+            historico: document.getElementById('historico'),
+            btnPix: document.getElementById('btnPix'),
+            formCartao: document.getElementById('formCartao'),
+            btnTransferir: document.getElementById('btnTransferir'),
+            toast: document.getElementById('toastNotificacao')
+        };
+
+        // Função para mostrar notificação
+        function mostrarToast(mensagem, tipo = 'success') {
+            elementos.toast.querySelector('.toast-body').textContent = mensagem;
+            elementos.toast.className = `toast align-items-center text-white bg-${tipo}`;
+            new bootstrap.Toast(elementos.toast).show();
+        }
+
+        // Função para atualizar a interface
+        function atualizarInterface() {
+            elementos.saldo.textContent = saldoAtual.toFixed(2);
+            
+            elementos.historico.innerHTML = historico.map(item => `
+                <tr>
+                    <td>${item.data}</td>
+                    <td>${item.descricao}</td>
+                    <td class="text-end ${item.tipo === 'entrada' ? 'text-success' : 'text-danger'}">
+                        ${item.tipo === 'entrada' ? '+' : '-'}${item.valor.toFixed(2)}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Função para formatar data
+        function formatarData() {
+            return new Date().toLocaleString('pt-BR');
+        }
+
+        // Atualizar data e hora no header
+        function atualizarDataHora() {
+            const agora = new Date();
+            const options = {
+                weekday: 'long',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('dataHora').textContent = agora.toLocaleDateString('pt-BR', options);
+        }
+        setInterval(atualizarDataHora, 1000);
+        atualizarDataHora();
+
+        // PIX
+        elementos.btnPix.addEventListener('click', () => {
+            const valorInput = prompt("Digite o valor para recarga via PIX (R$):");
+            const valor = parseFloat(valorInput?.replace(',', '.'));
+            
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast("Valor inválido!", "danger");
+                return;
+            }
+
+            // Atualiza saldo e histórico
+            saldoAtual += valor;
+            historico.unshift({
+                data: formatarData(),
+                descricao: "Recarga via PIX",
+                valor: valor,
+                tipo: "entrada"
+            });
+
+            mostrarToast(`PIX de R$ ${valor.toFixed(2)} recebido!`, "success");
+            atualizarInterface();
+        });
+
+        // Cartão
+        elementos.formCartao.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const valor = parseFloat(document.getElementById('valorCartao').value);
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast("Valor inválido!", "danger");
+                return;
+            }
+
+            // Atualiza saldo e histórico
+            saldoAtual += valor;
+            historico.unshift({
+                data: formatarData(),
+                descricao: "Recarga via Cartão",
+                valor: valor,
+                tipo: "entrada"
+            });
+
+            mostrarToast(`Cartão processado! R$ ${valor.toFixed(2)} creditados.`, "success");
+            atualizarInterface();
+            
+            // Fecha o modal
+            bootstrap.Modal.getInstance(document.getElementById('modalCartao')).hide();
+            
+            // Limpa o formulário
+            elementos.formCartao.reset();
+        });
+
+        // Transferência
+        elementos.btnTransferir.addEventListener('click', () => {
+            const matricula = document.getElementById('matriculaDestino').value;
+            const valor = parseFloat(document.getElementById('valorTransferencia').value);
+            
+            // Validações
+            if (!/^\d{8}$/.test(matricula)) {
+                mostrarToast("Matrícula deve ter 8 dígitos!", "danger");
+                return;
+            }
+            
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast("Valor inválido!", "danger");
+                return;
+            }
+            
+            if (valor > saldoAtual) {
+                mostrarToast("Saldo insuficiente!", "danger");
+                return;
+            }
+
+            // Atualiza saldo e histórico
+            saldoAtual -= valor;
+            historico.unshift({
+                data: formatarData(),
+                descricao: `Transferência para ${matricula}`,
+                valor: valor,
+                tipo: "saida"
+            });
+
+            mostrarToast(`Transferência de R$ ${valor.toFixed(2)} realizada!`, "success");
+            atualizarInterface();
+            
+            // Fecha o modal e limpa campos
+            bootstrap.Modal.getInstance(document.getElementById('modalTransferir')).hide();
+            document.getElementById('matriculaDestino').value = "";
+            document.getElementById('valorTransferencia').value = "";
+        });
+
+        // Ticket (QR Code)
+        document.getElementById('modalTicket').addEventListener('shown.bs.modal', function() {
+            const qrCodeDiv = document.getElementById('qrCode');
+            qrCodeDiv.innerHTML = '';
+            
+            // Gera um código único para o ticket
+            const codigoTicket = `TKT-${Date.now()}`;
+            
+            new QRCode(qrCodeDiv, {
+                text: codigoTicket,
+                width: 180,
+                height: 180,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+            
+            // Adiciona ao histórico se tiver saldo
+            const valorTicket = 5.50;
+            if (saldoAtual >= valorTicket) {
+                saldoAtual -= valorTicket;
+                historico.unshift({
+                    data: formatarData(),
+                    descricao: "Ticket de refeição",
+                    valor: valorTicket,
+                    tipo: "saida"
+                });
+                atualizarInterface();
+            } else {
+                mostrarToast(`Saldo insuficiente! O ticket custa R$ ${valorTicket.toFixed(2)}`, "danger");
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarInterface();
+        });
+    </script>
+</body>
+</html>
